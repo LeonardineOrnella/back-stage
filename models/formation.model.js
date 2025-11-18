@@ -13,6 +13,7 @@ const Formation = {
                 c.duree,
                 c.ordre,
                 c.type as type_chapitre,
+                c.lien as lien_chapitre,
                 r.id_res,
                 r.type as type_ressource,
                 r.url,
@@ -65,6 +66,7 @@ const Formation = {
                             duree: row.duree,
                             ordre: row.ordre,
                             type: row.type_chapitre,
+                            lien: row.lien_chapitre,
                             ressources: []
                         };
                         formations[row.id_form].chapitres.push(chapitre);
@@ -105,6 +107,7 @@ const Formation = {
                 c.duree,
                 c.ordre,
                 c.type as type_chapitre,
+                c.lien as lien_chapitre,
                 r.id_res,
                 r.type as type_ressource,
                 r.url,
@@ -154,6 +157,7 @@ const Formation = {
                             duree: row.duree,
                             ordre: row.ordre,
                             type: row.type_chapitre,
+                            lien: row.lien_chapitre,
                             ressources: []
                         };
                         formation.chapitres.push(chapitre);

@@ -14,7 +14,8 @@ exports.getByIdFormation = (req, res) => {
     const id_form = req.params.id;
     Formation.getById(id_form, (err, result) => {
         if (err) return res.status(500).json({ error: err.message || 'Erreur serveur' });
-        res.json(result[0]);
+        if (!result) return res.status(404).json({ error: 'Formation introuvable' });
+        res.json(result);
     });
 };
 
@@ -56,6 +57,17 @@ exports.createFormation = (req, res) => {
         formationData.image_couverture = `/uploads/couvertures/${filename}`;
     }
     
+    // Validation de la date : ne pas permettre les dates passées
+    if (formationData.date_form) {
+        const selectedDate = new Date(formationData.date_form);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        selectedDate.setHours(0, 0, 0, 0);
+        if (selectedDate < today) {
+            return res.status(400).json({ error: 'La date de formation ne peut pas être dans le passé' });
+        }
+    }
+
     // Debug: afficher ce qui est reçu
     console.log('Formation Data:', formationData);
     console.log('Chapitres:', chapitres);
@@ -125,12 +137,24 @@ exports.createFormation = (req, res) => {
                         };
                         
                         // Si c'est un fichier uploadé (pas une URL)
-                        if (ressource.fileIndex !== undefined && files.ressources && files.ressources[ressource.fileIndex]) {
+                        if (ressource.fileIndex !== undefined && 
+                            typeof ressource.fileIndex === 'number' && 
+                            !isNaN(ressource.fileIndex) &&
+                            files.ressources && 
+                            Array.isArray(files.ressources) &&
+                            files.ressources[ressource.fileIndex]) {
                             const ressourceFile = files.ressources[ressource.fileIndex];
                             const uniqueName = Date.now() + '-' + Math.round(Math.random() * 1E9);
                             const ext = path.extname(ressourceFile.originalname);
                             const filename = uniqueName + ext;
-                            const filepath = path.join('uploads', 'ressources', filename);
+                            
+                            // S'assurer que le dossier existe
+                            const ressourcesDir = path.join('uploads', 'ressources');
+                            if (!fs.existsSync(ressourcesDir)) {
+                                fs.mkdirSync(ressourcesDir, { recursive: true });
+                            }
+                            
+                            const filepath = path.join(ressourcesDir, filename);
                             
                             // Sauvegarder le fichier
                             fs.writeFileSync(filepath, ressourceFile.buffer);
@@ -164,7 +188,25 @@ exports.createFormation = (req, res) => {
 
 exports.updateFormation = (req, res) => {
     const id_form = req.params.id;
-    const data = req.body;
+    const body = req.body || {};
+    // Ne pas écrire des champs inexistants (ex: chapitres)
+    const allowed = ['titre_form','description','statut_form','duree_form','frais_form','date_form','id_categ','image_couverture'];
+    const data = {};
+    for (const k of allowed) {
+        if (body[k] !== undefined) data[k] = body[k];
+    }
+    
+    // Validation de la date : ne pas permettre les dates passées
+    if (data.date_form) {
+        const selectedDate = new Date(data.date_form);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        selectedDate.setHours(0, 0, 0, 0);
+        if (selectedDate < today) {
+            return res.status(400).json({ error: 'La date de formation ne peut pas être dans le passé' });
+        }
+    }
+    
     Formation.update(id_form, data, (err) => {
         if (err) return res.status(500).json({ error: err.message || 'Erreur serveur' });
         res.json({ message: 'Formation modifiée' });

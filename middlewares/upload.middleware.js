@@ -23,6 +23,17 @@ const couvertureStorage = multer.diskStorage({
     }
 });
 
+// Configuration du stockage pour les photos de profil
+const profileStorage = multer.diskStorage({
+    destination: (req, file, cb) => {
+        cb(null, 'uploads/profils');
+    },
+    filename: (req, file, cb) => {
+        const uniqueName = Date.now() + '-' + Math.round(Math.random() * 1E9);
+        cb(null, uniqueName + path.extname(file.originalname));
+    }
+});
+
 // Filtrage des types de fichiers pour les ressources
 const ressourcesFileFilter = (req, file, cb) => {
     const allowedTypes = ['application/pdf', 'video/mp4', 'video/mpeg', 'video/ogg', 'video/avi', 'video/mov', 'video/mkv'];
@@ -43,6 +54,16 @@ const couvertureFileFilter = (req, file, cb) => {
     }
 };
 
+// Filtrage des types de fichiers pour les photos de profil
+const profileFileFilter = (req, file, cb) => {
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+    if (allowedTypes.includes(file.mimetype)) {
+        cb(null, true);
+    } else {
+        cb(new Error('Seules les images (JPEG, PNG, GIF, WebP) sont autorisées pour la photo de profil.'));
+    }
+};
+
 // Middleware pour les ressources (PDF, vidéos)
 const ressourcesUpload = multer({ 
     storage: ressourcesStorage, 
@@ -56,6 +77,15 @@ const ressourcesUpload = multer({
 const couvertureUpload = multer({ 
     storage: couvertureStorage, 
     fileFilter: couvertureFileFilter,
+    limits: {
+        fileSize: 5 * 1024 * 1024 // 5MB max
+    }
+});
+
+// Middleware pour les photos de profil
+const profileUpload = multer({
+    storage: profileStorage,
+    fileFilter: profileFileFilter,
     limits: {
         fileSize: 5 * 1024 * 1024 // 5MB max
     }
@@ -93,5 +123,6 @@ module.exports = {
     single: singleRessourceUpload,
     array: arrayRessourcesUpload,
     couverture: singleCouvertureUpload,
-    formation: formationUpload
+    formation: formationUpload,
+    profilePhoto: profileUpload.single('photo')
 };

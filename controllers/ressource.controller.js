@@ -2,7 +2,7 @@ const Ressource = require('../models/ressource.model');
 
 exports.getAllRessource = (req, res) => {
     Ressource.getAll((err, results) => {
-        if (err) throw err;
+        if (err) return res.status(500).json({ error: err.message || 'Erreur serveur' });
         res.json(results);
     });
 };
@@ -10,7 +10,8 @@ exports.getAllRessource = (req, res) => {
 exports.getByIdRessource = (req, res) => {
     const id_res = req.params.id;
     Ressource.getById(id_res, (err, result) => {
-        if (err) throw err;
+        if (err) return res.status(500).json({ error: err.message || 'Erreur serveur' });
+        if (!result || result.length === 0) return res.status(404).json({ error: 'Ressource non trouvée' });
         res.json(result[0]);
     });
 };
@@ -22,7 +23,6 @@ exports.getByChapitre = (req, res) => {
         res.json(results);
     });
 };
-
 
 exports.createRessource = (req, res) => {
     const { type, id_chap } = req.body;
@@ -38,13 +38,14 @@ exports.createRessource = (req, res) => {
 
     Ressource.create(data, (err) => {
         if (err) return res.status(500).json({ error: err.message || 'Erreur serveur' });
-        res.json({ message: 'Ressource ajoutée avec succès', fichier: data.url });
+        res.json({ message: 'Ressource ajoutée avec succès', ressource: data });
     });
 };
 
 exports.updateRessource = (req, res) => {
     const id_res = req.params.id;
     const { type, id_chap } = req.body;
+
     const data = {};
     if (type) data.type = type;
     if (id_chap) data.id_chap = parseInt(id_chap);
@@ -52,14 +53,14 @@ exports.updateRessource = (req, res) => {
 
     Ressource.update(id_res, data, (err) => {
         if (err) return res.status(500).json({ error: err.message || 'Erreur serveur' });
-        res.json({ message: 'Ressource modifiée' });
+        res.json({ message: 'Ressource modifiée avec succès' });
     });
 };
 
 exports.deleteRessource = (req, res) => {
     const id_res = req.params.id;
     Ressource.delete(id_res, (err) => {
-        if (err) throw err;
-        res.json({ message: 'Ressource supprimée' });
+        if (err) return res.status(500).json({ error: err.message || 'Erreur serveur' });
+        res.json({ message: 'Ressource supprimée avec succès' });
     });
 };

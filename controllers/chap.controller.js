@@ -24,6 +24,14 @@ exports.getByIdChapitre = (req, res) => {
     });
   };
 
+exports.getByFormation = (req, res) => {
+  const id_form = req.params.id_form;
+  Chapitre.getByFormationId(id_form, (err, results) => {
+    if (err) return res.status(500).json({ error: err });
+    res.json(results);
+  });
+};
+
 exports.createChapitre = (req, res) => {
     const data = req.body;
     Chapitre.create(data, (err, result) =>{
@@ -34,7 +42,7 @@ exports.createChapitre = (req, res) => {
 
 exports.updateChapitre = (req, res) => {
     const id_chap = req.params.id;
-    const data = req.body;
+    const data = req.body; // peut contenir: titre_chap, duree, ordre, type, id_categ, lien
     Chapitre.update(id_chap, data, (err) => {
       if (err) throw err;
       res.json({ message: 'Chapitre modifié' });

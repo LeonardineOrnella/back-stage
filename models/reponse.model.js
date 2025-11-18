@@ -6,6 +6,10 @@ const Reponse = {
         db.query('SELECT * FROM formation.reponses', callback );
     },
 
+    getByQuestionId: (id_quest, callback) => {
+        db.query('SELECT * FROM formation.reponses WHERE id_quest = ?', [id_quest], callback);
+    },
+
     getById: (id_rep, callback) => {
         db.query('SELECT * FROM formation.reponses WHERE id_rep = ? ', id_rep, callback);
     },

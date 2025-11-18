@@ -6,6 +6,10 @@ const Chapitre = {
         db.query('SELECT * FROM formation.chapitres', callback );
     },
 
+    getByFormationId: (id_form, callback) => {
+        db.query('SELECT * FROM formation.chapitres WHERE id_form = ? ORDER BY id_chap ASC', [id_form], callback);
+    },
+
     getById: (id_chap, callback) => {
         db.query('SELECT * FROM formation.chapitres WHERE id_chap = ? ', id_chap, callback);
     },
